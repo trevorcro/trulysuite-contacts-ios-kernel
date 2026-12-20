@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Truly Suite Contacts</string>
+	<string>Contacts Mgmt by Truly Suite</string>
 	<key>NSContactsUsageDescription</key>
 	<string>Your contacts show here, and you can add, change and remove them.</string>
 	<key>CFBundleExecutable</key>
