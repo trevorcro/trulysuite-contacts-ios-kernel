@@ -277,7 +277,11 @@ jobs:
           tail -40 "$RUNNER_TEMP/direct.log"
           # Its errors, wherever they are in the log (tail alone hid Flutter
           # Assemble's own error, 2026-12-22: Contacts' Mac download).
-          grep -iE "error:|error \(|exception|target .* failed" "$RUNNER_TEMP/direct.log" | sort -u | head -60 || true
+          grep -iE "error:|error \(|target .* failed" "$RUNNER_TEMP/direct.log" | sort -u | head -60 || true
+          if [ ! -d build/direct.xcarchive ]; then
+            echo "=== Flutter Assemble's own output"
+            awk '/^PhaseScriptExecution .*Flutter\\ Assemble/{p=1;n=0} p{print; if(++n>150){p=0}}' "$RUNNER_TEMP/direct.log"
+          fi
           cp "$RUNNER_TEMP/store.entitlements" macos/Runner/Release.entitlements
           test -d build/direct.xcarchive
 
@@ -391,7 +395,11 @@ jobs:
             -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER" \
             > "$RUNNER_TEMP/store.log" 2>&1 || true
           tail -40 "$RUNNER_TEMP/store.log"
-          grep -iE "error:|error \(|exception|target .* failed" "$RUNNER_TEMP/store.log" | sort -u | head -60 || true
+          grep -iE "error:|error \(|target .* failed" "$RUNNER_TEMP/store.log" | sort -u | head -60 || true
+          if [ ! -d build/store.xcarchive ]; then
+            echo "=== Flutter Assemble's own output"
+            awk '/^PhaseScriptExecution .*Flutter\\ Assemble/{p=1;n=0} p{print; if(++n>150){p=0}}' "$RUNNER_TEMP/store.log"
+          fi
           test -d build/store.xcarchive
 
       - name: Export (Mac App Store)
