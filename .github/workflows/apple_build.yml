@@ -266,9 +266,17 @@ jobs:
         run: |
           cp macos/Runner/Release.entitlements "$RUNNER_TEMP/store.entitlements"
           cp macos/Runner/Direct.entitlements macos/Runner/Release.entitlements
+          # webcrypto 0.6.1's BoringSSL does not link for Intel Macs
+          # (2026-12-22, Contacts: "_fiat_p256_adx_mul" undefined for
+          # x86_64), so an app with it is built for Apple Silicon only.
+          ARCH_ARGS=""
+          if grep -q '"name": "webcrypto"' .dart_tool/package_config.json 2>/dev/null; then
+            ARCH_ARGS="ARCHS=arm64 ONLY_ACTIVE_ARCH=NO"
+            echo "webcrypto: Apple Silicon only"
+          fi
           xcodebuild -workspace macos/Runner.xcworkspace -scheme Runner \
             -configuration Release -destination 'generic/platform=macOS' \
-            -archivePath build/direct.xcarchive archive \
+            -archivePath build/direct.xcarchive archive $ARCH_ARGS \
             DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic ENABLE_HARDENED_RUNTIME=YES \
             -allowProvisioningUpdates \
             -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8" \
@@ -388,9 +396,14 @@ jobs:
           KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ISSUER: ${{ secrets.ASC_ISSUER_ID }}
         run: |
+          # Apple Silicon only with webcrypto, as the download (above).
+          ARCH_ARGS=""
+          if grep -q '"name": "webcrypto"' .dart_tool/package_config.json 2>/dev/null; then
+            ARCH_ARGS="ARCHS=arm64 ONLY_ACTIVE_ARCH=NO"
+          fi
           xcodebuild -workspace macos/Runner.xcworkspace -scheme Runner \
             -configuration Release -destination 'generic/platform=macOS' \
-            -archivePath build/store.xcarchive archive \
+            -archivePath build/store.xcarchive archive $ARCH_ARGS \
             DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic \
             -allowProvisioningUpdates \
             -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8" \
