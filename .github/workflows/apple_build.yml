@@ -280,7 +280,9 @@ jobs:
           grep -iE "error:|error \(|target .* failed" "$RUNNER_TEMP/direct.log" | sort -u | head -60 || true
           if [ ! -d build/direct.xcarchive ]; then
             echo "=== Flutter Assemble's own output"
-            awk '/^PhaseScriptExecution .*Flutter\\ Assemble/{p=1;n=0} p{print; if(++n>150){p=0}}' "$RUNNER_TEMP/direct.log"
+            # Xcode's few hundred `export` lines skipped: Flutter's own words
+            # follow them.
+            awk '/^PhaseScriptExecution .*Flutter\\ Assemble/{p=1;n=0} p && !/^    export /{print; if(++n>150){p=0}}' "$RUNNER_TEMP/direct.log"
           fi
           cp "$RUNNER_TEMP/store.entitlements" macos/Runner/Release.entitlements
           test -d build/direct.xcarchive
@@ -398,7 +400,7 @@ jobs:
           grep -iE "error:|error \(|target .* failed" "$RUNNER_TEMP/store.log" | sort -u | head -60 || true
           if [ ! -d build/store.xcarchive ]; then
             echo "=== Flutter Assemble's own output"
-            awk '/^PhaseScriptExecution .*Flutter\\ Assemble/{p=1;n=0} p{print; if(++n>150){p=0}}' "$RUNNER_TEMP/store.log"
+            awk '/^PhaseScriptExecution .*Flutter\\ Assemble/{p=1;n=0} p && !/^    export /{print; if(++n>150){p=0}}' "$RUNNER_TEMP/store.log"
           fi
           test -d build/store.xcarchive
 
