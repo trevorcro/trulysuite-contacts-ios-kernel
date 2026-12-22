@@ -272,7 +272,12 @@ jobs:
             DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic ENABLE_HARDENED_RUNTIME=YES \
             -allowProvisioningUpdates \
             -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8" \
-            -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER" | tail -40
+            -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER" \
+            > "$RUNNER_TEMP/direct.log" 2>&1 || true
+          tail -40 "$RUNNER_TEMP/direct.log"
+          # Its errors, wherever they are in the log (tail alone hid Flutter
+          # Assemble's own error, 2026-12-22: Contacts' Mac download).
+          grep -iE "error:|error \(|exception|target .* failed" "$RUNNER_TEMP/direct.log" | sort -u | head -60 || true
           cp "$RUNNER_TEMP/store.entitlements" macos/Runner/Release.entitlements
           test -d build/direct.xcarchive
 
@@ -383,7 +388,10 @@ jobs:
             DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic \
             -allowProvisioningUpdates \
             -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8" \
-            -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER" | tail -40
+            -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER" \
+            > "$RUNNER_TEMP/store.log" 2>&1 || true
+          tail -40 "$RUNNER_TEMP/store.log"
+          grep -iE "error:|error \(|exception|target .* failed" "$RUNNER_TEMP/store.log" | sort -u | head -60 || true
           test -d build/store.xcarchive
 
       - name: Export (Mac App Store)
